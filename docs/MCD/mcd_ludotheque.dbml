@@ -1,0 +1,148 @@
+// =====================================================
+// MCD - Logiciel de gestion de ludothèque
+// Auteur : Bastien Thouverez - bthouverez web developer
+// Date   : juin 2026
+// Format : DBML - éditable sur https://dbdiagram.io
+// =====================================================
+
+Project ludotheque {
+  database_type: 'SQLite'
+  Note: 'Logiciel local de gestion d''une ludothèque associative'
+}
+
+// -----------------------------------------------------
+// ADHÉRENTS
+// -----------------------------------------------------
+
+Table famille {
+  id            int       [pk, increment]
+  nom           varchar   [not null]
+  adresse       varchar
+  ville         varchar
+  code_postal   varchar
+  email         varchar
+  telephone     varchar
+  date_adhesion date
+  type          varchar   [not null, default: 'particulier', note: 'particulier, ecole, asso, ime']
+  caution       decimal   [default: 40]
+  caution_deposee boolean [default: false]
+  actif         boolean   [default: true]
+  notes         text
+
+  Note: 'Un adhérent = une famille (cf. cadrage Q9)'
+}
+
+Table membre {
+  id            int       [pk, increment]
+  famille_id    int       [not null, ref: > famille.id]
+  prenom        varchar   [not null]
+  date_naissance date
+  est_enfant    boolean   [default: false]
+
+  Note: 'Permet de calculer le quota de prêts simultanés : nbEnfant + 1'
+}
+
+// -----------------------------------------------------
+// COLLECTION DE JEUX
+// -----------------------------------------------------
+
+Table jeu {
+  id              int     [pk, increment]
+  titre           varchar [not null]
+  editeur         varchar
+  auteur          varchar
+  nb_joueurs_min  int
+  nb_joueurs_max  int
+  age_min         int
+  duree_minutes   int
+  description     text
+  image_url       varchar
+  etagere         varchar [note: 'Classement physique par âge']
+  pretable        boolean [default: true, note: 'false = consultation sur place uniquement']
+
+  Note: 'Référence du jeu (métadonnées). Un jeu peut avoir plusieurs exemplaires physiques.'
+}
+
+Table exemplaire {
+  id              int     [pk, increment]
+  jeu_id          int     [not null, ref: > jeu.id]
+  etat_id         int     [not null, ref: > etat.id]
+  code_barres     varchar [unique, not null, note: 'Code-barre personnalisé collé sur la boîte']
+  date_acquisition date
+  emplacement     varchar
+  notes           text
+
+  Note: 'L''objet physique avec son code-barre unique'
+}
+
+Table etat {
+  id              int     [pk, increment]
+  libelle         varchar [not null, note: 'bon etat, pieces manquantes, hors service, en reparation...']
+  autorise_pret   boolean [default: true]
+}
+
+Table categorie {
+  id              int     [pk, increment]
+  libelle         varchar [not null, note: 'thème ou type de jeu']
+}
+
+Table jeu_categorie {
+  jeu_id          int     [not null, ref: > jeu.id]
+  categorie_id    int     [not null, ref: > categorie.id]
+
+  indexes {
+    (jeu_id, categorie_id) [pk]
+  }
+}
+
+// -----------------------------------------------------
+// PRÊTS ET RÉSERVATIONS
+// -----------------------------------------------------
+
+Table pret {
+  id                    int   [pk, increment]
+  exemplaire_id         int   [not null, ref: > exemplaire.id]
+  famille_id            int   [not null, ref: > famille.id]
+  date_pret             date  [not null]
+  date_retour_prevue    date  [not null]
+  date_retour_effective date  [note: 'null si en cours']
+  prolonge              boolean [default: false]
+  caution_encaissee     boolean [default: false]
+  incident              text
+
+  Note: 'Durée standard : 3 semaines, prolongation possible de 3 semaines'
+}
+
+Table reservation {
+  id              int     [pk, increment]
+  jeu_id          int     [not null, ref: > jeu.id]
+  famille_id      int     [not null, ref: > famille.id]
+  date_demande    date    [not null]
+  date_notification date
+  statut          varchar [default: 'en_attente', note: 'en_attente, prete, expiree, annulee']
+
+  Note: 'Fonctionnalité non prioritaire (cf. cadrage Q29)'
+}
+
+// -----------------------------------------------------
+// TECHNIQUE (hors MCD conceptuel, présent en MLD)
+// -----------------------------------------------------
+
+Table notification {
+  id              int       [pk, increment]
+  pret_id         int       [not null, ref: > pret.id]
+  type            varchar   [note: 'retard, rappel...']
+  canal           varchar   [note: 'email ou sms']
+  date_envoi      timestamp
+  statut          varchar   [note: 'envoye, echec, en_attente']
+
+  Note: 'Historique des notifications envoyées (traçabilité)'
+}
+
+Table parametre {
+  cle             varchar [pk]
+  valeur          varchar
+  description     text
+
+  Note: 'Configuration applicative : durée prêt, montant caution, mois de fermeture...'
+}

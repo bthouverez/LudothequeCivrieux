@@ -1,0 +1,114 @@
+// =====================================================
+// MCD - Logiciel de gestion de ludothèque
+// Auteur : Bastien Thouverez - bthouverez web developer
+// Date   : juin 2026
+// Format : DBML - éditable sur https://dbdiagram.io
+// =====================================================
+
+Project ludotheque {
+  database_type: 'SQLite'
+  Note: 'Logiciel local de gestion dune ludothèque associative'
+}
+
+// -----------------------------------------------------
+// ADHÉRENTS
+// -----------------------------------------------------
+
+Table famille {
+  id            int       [pk, increment]
+  nom           varchar   [not null]
+  adresse       varchar
+  ville         varchar
+  code_postal   varchar
+  email         varchar
+  telephone     varchar
+  nb_enfants    int
+  date_adhesion date
+  depot_caution date [note: 'Validité un an']
+  notes         text
+
+  Note: 'Un adhérent = une famille'
+}
+
+
+// -----------------------------------------------------
+// COLLECTION DE JEUX
+// -----------------------------------------------------
+
+Table jeu {
+  id              int     [pk, increment]
+  titre           varchar [not null]
+  description     text
+  code_barres     varchar [unique, not null, note: 'Code-barre personnalisé collé sur la boîte']
+  date_acquisition date
+  emplacement     varchar
+  notes           text
+  image_url       varchar
+  etagere         varchar [note: 'Classement physique par âge']
+  pretable        boolean [default: true, note: 'false = consultation sur place uniquement']
+
+  Note: 'Référence du jeu (métadonnées). Un jeu peut avoir plusieurs exemplaires physiques.'
+}
+
+
+
+Table etat {
+  id              int     [pk, increment]
+  libelle         varchar [not null, note: 'bon etat, pieces manquantes, hors service, en reparation...']
+  autorise_pret   boolean [default: true]
+}
+
+Table categorie {
+  id              int     [pk, increment]
+  libelle         varchar [not null, note: 'thème ou type de jeu']
+}
+
+Table jeu_categorie {
+  jeu_id          int     [not null, ref: > jeu.id]
+  categorie_id    int     [not null, ref: > categorie.id]
+
+  indexes {
+    (jeu_id, categorie_id) [pk]
+  }
+}
+
+// -----------------------------------------------------
+// PRÊTS ET RÉSERVATIONS
+// -----------------------------------------------------
+
+Table pret {
+  id                    int   [pk, increment]
+  famille_id            int   [not null, ref: > famille.id]
+  jeu_id                int   [not null, ref: > jeu.id]
+  date_pret             date  [not null]
+  date_retour_prevue    date  [not null]
+  date_retour_effective date  [note: 'null si en cours']
+  prolongements         int [default: 0]
+  remarque              text
+
+  Note: 'Durée standard : 3 semaines, prolongations possible de 3 semaines'
+}
+
+
+// -----------------------------------------------------
+// TECHNIQUE (hors MCD conceptuel, présent en MLD)
+// -----------------------------------------------------
+
+Table notification {
+  id              int       [pk, increment]
+  pret_id         int       [not null, ref: > pret.id]
+  type            varchar   [note: 'retard, rappel...']
+  canal           varchar   [note: 'email ou sms']
+  date_envoi      timestamp
+  statut          varchar   [note: 'envoye, echec, en_attente']
+
+  Note: 'Historique des notifications envoyées (traçabilité)'
+}
+
+Table parametre {
+  cle             varchar [pk]
+  valeur          varchar
+  description     text
+
+  Note: 'Configuration applicative : durée prêt, montant caution, mois de fermeture...'
+}

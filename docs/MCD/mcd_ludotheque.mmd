@@ -1,0 +1,95 @@
+erDiagram
+  %% MCD - Logiciel de gestion de ludothèque
+  %% Auteur : Bastien Thouverez - bthouverez web developer
+  %% Date : juin 2026
+  %% Éditable sur https://mermaid.live ou tout outil supportant Mermaid
+
+  FAMILLE ||--o{ MEMBRE : compose
+  FAMILLE ||--o{ PRET : emprunte
+  FAMILLE ||--o{ RESERVATION : demande
+  JEU ||--o{ EXEMPLAIRE : possede
+  JEU }o--o{ CATEGORIE : appartient
+  JEU ||--o{ RESERVATION : concerne
+  EXEMPLAIRE }o--|| ETAT : a_pour_etat
+  EXEMPLAIRE ||--o{ PRET : fait_objet
+
+  FAMILLE {
+    int id PK
+    string nom
+    string adresse
+    string ville
+    string code_postal
+    string email
+    string telephone
+    date date_adhesion
+    string type "particulier, ecole, asso, ime"
+    decimal caution "40 EUR par defaut"
+    boolean caution_deposee
+    boolean actif
+    text notes
+  }
+
+  MEMBRE {
+    int id PK
+    int famille_id FK
+    string prenom
+    date date_naissance
+    boolean est_enfant
+  }
+
+  JEU {
+    int id PK
+    string titre
+    string editeur
+    string auteur
+    int nb_joueurs_min
+    int nb_joueurs_max
+    int age_min
+    int duree_minutes
+    text description
+    string image_url
+    string etagere "classement par age"
+    boolean pretable "false = consultation sur place"
+  }
+
+  EXEMPLAIRE {
+    int id PK
+    int jeu_id FK
+    int etat_id FK
+    string code_barres UK
+    date date_acquisition
+    string emplacement
+    text notes
+  }
+
+  ETAT {
+    int id PK
+    string libelle "bon etat, pieces manquantes, hors service..."
+    boolean autorise_pret
+  }
+
+  CATEGORIE {
+    int id PK
+    string libelle "theme ou type de jeu"
+  }
+
+  PRET {
+    int id PK
+    int exemplaire_id FK
+    int famille_id FK
+    date date_pret
+    date date_retour_prevue
+    date date_retour_effective "null si en cours"
+    boolean prolonge
+    boolean caution_encaissee
+    text incident
+  }
+
+  RESERVATION {
+    int id PK
+    int jeu_id FK
+    int famille_id FK
+    date date_demande
+    date date_notification
+    string statut "en_attente, prete, expiree, annulee"
+  }

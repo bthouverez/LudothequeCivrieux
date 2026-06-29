@@ -1,0 +1,48 @@
+% =====================================================
+% MCD - Logiciel de gestion de ludothèque
+% Auteur : Bastien Thouverez - bthouverez web developer
+% Date   : juin 2026
+% Format : Mocodo - éditable sur https://www.mocodo.net
+% Notation : Merise (MCD français)
+% =====================================================
+
+FAMILLE: id_famille, nom, adresse, ville, code_postal, email, telephone, date_adhesion, type, caution, caution_deposee, actif, notes
+COMPOSER, 1N FAMILLE, 11 MEMBRE
+MEMBRE: id_membre, prenom, date_naissance, est_enfant
+
+:
+EMPRUNTER, 1N FAMILLE, 1N EXEMPLAIRE: date_pret, date_retour_prevue, date_retour_effective, prolonge, caution_encaissee, incident
+:
+
+JEU: id_jeu, titre, editeur, auteur, nb_joueurs_min, nb_joueurs_max, age_min, duree_minutes, description, image_url, etagere, pretable
+POSSEDER, 1N JEU, 11 EXEMPLAIRE
+EXEMPLAIRE: id_exemplaire, code_barres, date_acquisition, emplacement, notes
+
+DEMANDER, 1N FAMILLE, 1N JEU: date_demande, date_notification, statut
+:
+AVOIR ETAT, 1N EXEMPLAIRE, 11 ETAT
+ETAT: id_etat, libelle, autorise_pret
+
+APPARTENIR, 0N JEU, 0N CATEGORIE
+:
+CATEGORIE: id_categorie, libelle
+
+% =====================================================
+% Notes de modélisation :
+%
+% - Un adhérent = une famille (cf. cadrage)
+%   Les membres permettent de calculer le quota de prêts (nbEnfant + 1)
+%
+% - Distinction JEU (référence catalogue) vs EXEMPLAIRE (objet physique)
+%   Un même jeu peut avoir plusieurs exemplaires avec des codes-barres différents
+%
+% - ETAT est une entité pour permettre une liste fermée de catégories
+%   (bon état, pièces manquantes, hors service, en réparation...)
+%
+% - RESERVATION = relation N-M entre FAMILLE et JEU (réservation au niveau
+%   du jeu, pas de l'exemplaire spécifique)
+%
+% - Tables hors MCD à prévoir au MLD :
+%   - NOTIFICATION (id, pret_id, canal, date_envoi, statut)
+%   - PARAMETRE (cle, valeur) pour configuration applicative
+% =====================================================
