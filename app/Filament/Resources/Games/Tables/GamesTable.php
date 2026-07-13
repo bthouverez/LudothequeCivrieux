@@ -18,13 +18,11 @@ class GamesTable
             ->columns([
                 TextColumn::make('title')
                     ->searchable(),
+                TextColumn::make('category_id')
+                    ->numeric()
+                    ->sortable(),
                 TextColumn::make('description')
                     ->searchable(),
-                TextColumn::make('barcode')
-                    ->searchable(),
-                TextColumn::make('acquired_at')
-                    ->dateTime()
-                    ->sortable(),
                 ImageColumn::make('image_url'),
                 TextColumn::make('created_at')
                     ->dateTime()

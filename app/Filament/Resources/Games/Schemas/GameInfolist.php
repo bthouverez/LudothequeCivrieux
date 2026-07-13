@@ -13,11 +13,10 @@ class GameInfolist
         return $schema
             ->components([
                 TextEntry::make('title'),
-                TextEntry::make('description')
+                TextEntry::make('category_id')
+                    ->numeric()
                     ->placeholder('-'),
-                TextEntry::make('barcode'),
-                TextEntry::make('acquired_at')
-                    ->dateTime()
+                TextEntry::make('description')
                     ->placeholder('-'),
                 TextEntry::make('notes')
                     ->placeholder('-')

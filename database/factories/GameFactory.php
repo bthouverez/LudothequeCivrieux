@@ -20,8 +20,6 @@ class GameFactory extends Factory
         return [
             'title' => $this->faker->word(),
             'description' => $this->faker->paragraph(),
-            'barcode' => $this->faker->uuid(),
-            'acquired_at' => $this->faker->dateTimeBetween('-1 years', 'now'),
             'notes' => $this->faker->paragraph(),
             'image_url' => $this->faker->imageUrl(),
         ];

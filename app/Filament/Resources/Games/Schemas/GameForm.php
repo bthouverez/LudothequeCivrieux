@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Games\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -16,10 +15,9 @@ class GameForm
             ->components([
                 TextInput::make('title')
                     ->required(),
+                TextInput::make('category_id')
+                    ->numeric(),
                 TextInput::make('description'),
-                TextInput::make('barcode')
-                    ->required(),
-                DateTimePicker::make('acquired_at'),
                 Textarea::make('notes')
                     ->columnSpanFull(),
                 FileUpload::make('image_url')
