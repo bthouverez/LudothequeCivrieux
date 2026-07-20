@@ -9,6 +9,7 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewLoan extends ViewRecord
 {
     protected static string $resource = LoanResource::class;
+    protected string $view = 'loans.show';
 
     protected function getHeaderActions(): array
     {

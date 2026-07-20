@@ -42,9 +42,6 @@ return [
     // Prêts
     'family_id' => 'Famille',
     'family_name' => 'Famille',
-    'loan_date' => 'Date de prêt',
-    'loan_date_end' => 'Date de fin',
-    'loan_date_effective' => 'Date de rendu',
     'started_at' => 'Date de prêt',
     'limit_at' => 'Date de fin',
     'returned_at' => 'Date de rendu',

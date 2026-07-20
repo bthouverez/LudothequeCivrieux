@@ -19,16 +19,16 @@ class LoanForm
                     ->relationship('family', 'name')
                     ->searchable()
                     ->required(),
-                DatePicker::make('loan_date')
-                    ->label(__('attributes.loan_date'))
+                DatePicker::make('started_at')
+                    ->label(__('attributes.started_at'))
                     ->default(now())
                     ->required(),
-                DatePicker::make('loan_date_end')
-                    ->label(__('attributes.loan_date_end'))
+                DatePicker::make('limit_at')
+                    ->label(__('attributes.limit_at'))
                     ->default(now()->addDays(21))
                     ->required(),
-                DatePicker::make('loan_date_effective')
-                    ->label(__('attributes.loan_date_effective'))
+                DatePicker::make('returned_at')
+                    ->label(__('attributes.returned_at'))
                     ->required(),
                 TextInput::make('extensions')
                     ->label(__('attributes.extensions'))
