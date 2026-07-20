@@ -10,6 +10,8 @@ class Loan extends Model
     /** @use HasFactory<\Database\Factories\LoanFactory> */
     use HasFactory;
 
+    protected $guarded = [];
+
     public function family()
     {
         return $this->belongsTo(Family::class);

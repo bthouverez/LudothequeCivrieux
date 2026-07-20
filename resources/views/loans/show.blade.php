@@ -34,7 +34,6 @@
     </div>
 
     {{ $this->content }} {{-- This will render the content of the page defined in the `content()` method, which can be removed if you want to start from scratch --}}
-    @dump($this->content) {{-- This will render the content of the page defined in the `content()` method, which can be removed if you want to start from scratch --}}
 
 <table class="min-w-full divide-y divide-gray-200">
     <thead>

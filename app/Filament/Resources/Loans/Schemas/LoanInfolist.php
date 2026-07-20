@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Loans\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Schema;
+use Filament\Actions\Action;
 
 class LoanInfolist
 {
@@ -22,10 +24,37 @@ class LoanInfolist
                     ->date('d M Y'),
                 TextEntry::make('returned_at')
                     ->label(__('attributes.returned_at'))
-                    ->date('d M Y'),
-                TextEntry::make('extensions')
-                    ->label(__('attributes.extensions'))
-                    ->numeric(),
+                    ->date('d M Y')
+                    ->placeholder('-')
+                    ->visible(fn($record) => filled($record->returned_at)),
+
+                Actions::make([
+                    Action::make('extend_loan')
+                        ->label(__('Prolonger le prêt'))
+                        ->icon('heroicon-o-calendar-days')
+                        ->color('warning')
+                        ->button()
+                        ->requiresConfirmation()
+                        ->modalDescription(fn($record): string => __('Nouvelle date de rendu : :date', [
+                            'date' => \Illuminate\Support\Carbon::parse($record->limit_at)->addDays(21)->format('d/m/Y'),
+                        ]))
+                        ->action(function ($record): void {
+                            $record->update([
+                                'extensions' => ((int) $record->extensions) + 1,
+                                'limit_at' => \Illuminate\Support\Carbon::parse($record->limit_at)->addDays(21),
+                            ]);
+                        }),
+
+                    Action::make('mark_as_returned')
+                        ->label(__('Marquer comme rendu'))
+                        ->icon('heroicon-o-check')
+                        ->color('success')
+                        ->button()
+                        ->requiresConfirmation()
+                        ->action(fn($record) => $record->update(['returned_at' => now()])),
+                ])
+                    ->visible(fn($record) => blank($record->returned_at)),
+
                 TextEntry::make('notes')
                     ->label(__('attributes.notes'))
                     ->placeholder('-')

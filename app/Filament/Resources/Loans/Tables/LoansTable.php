@@ -53,8 +53,8 @@ class LoansTable
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+//                ViewAction::make(),
+//                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
