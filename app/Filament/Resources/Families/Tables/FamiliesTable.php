@@ -16,32 +16,42 @@ class FamiliesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('attributes.name'))
                     ->searchable(),
                 TextColumn::make('address')
+                    ->label(__('attributes.address'))
                     ->searchable(),
                 TextColumn::make('postcode')
+                    ->label(__('attributes.postcode'))
                     ->searchable(),
                 TextColumn::make('city')
+                    ->label(__('attributes.city'))
                     ->searchable(),
                 TextColumn::make('email')
-                    ->label('Email address')
+                    ->label(__('attributes.email'))
                     ->searchable(),
                 TextColumn::make('phone')
+                    ->label(__('attributes.phone'))
                     ->searchable(),
                 TextColumn::make('nb_children')
+                    ->label(__('attributes.nb_children'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('member_since')
+                    ->label(__('attributes.member_since'))
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('security_deposit')
+                    ->label(__('attributes.security_deposit'))
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label(__('attributes.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(__('attributes.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

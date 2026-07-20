@@ -6,9 +6,11 @@ use App\Models\Category;
 use App\Models\Copy;
 use App\Models\Family;
 use App\Models\Game;
+use App\Models\Loan;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -100,6 +102,42 @@ class DatabaseSeeder extends Seeder
         Copy::factory()->create([
             'game_id' => 6,
             'barcode' => 'LUDO-0991',
+        ]);
+
+        Loan::factory(18)->create();
+
+        $now = now();
+        DB::table('copy_loan')->insert([
+            ['loan_id' =>  1, 'copy_id' => 1, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  1, 'copy_id' => 3, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  2, 'copy_id' => 2, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  2, 'copy_id' => 5, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  3, 'copy_id' => 4, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  4, 'copy_id' => 6, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  4, 'copy_id' => 7, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  5, 'copy_id' => 1, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  5, 'copy_id' => 9, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  6, 'copy_id' => 3, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  7, 'copy_id' => 2, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  7, 'copy_id' => 8, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  8, 'copy_id' => 5, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  8, 'copy_id' => 6, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  9, 'copy_id' => 1, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' =>  9, 'copy_id' => 7, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 10, 'copy_id' => 4, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 10, 'copy_id' => 9, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 11, 'copy_id' => 2, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 12, 'copy_id' => 3, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 12, 'copy_id' => 8, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 13, 'copy_id' => 6, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 14, 'copy_id' => 1, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 14, 'copy_id' => 4, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 15, 'copy_id' => 7, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 15, 'copy_id' => 9, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 16, 'copy_id' => 5, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 17, 'copy_id' => 2, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 17, 'copy_id' => 3, 'created_at' => $now, 'updated_at' => $now],
+            ['loan_id' => 18, 'copy_id' => 8, 'created_at' => $now, 'updated_at' => $now],
         ]);
 
     }

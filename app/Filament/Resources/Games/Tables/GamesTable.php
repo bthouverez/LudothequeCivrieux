@@ -17,18 +17,24 @@ class GamesTable
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->label(__('attributes.title'))
                     ->searchable(),
                 TextColumn::make('category_id')
+                    ->label(__('attributes.category_id'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('description')
+                    ->label(__('attributes.description'))
                     ->searchable(),
-                ImageColumn::make('image_url'),
+                ImageColumn::make('image_url')
+                    ->label(__('attributes.image_url')),
                 TextColumn::make('created_at')
+                    ->label(__('attributes.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(__('attributes.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

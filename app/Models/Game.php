@@ -11,4 +11,14 @@ class Game extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    public function copies()
+    {
+        return $this->hasMany(Copy::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

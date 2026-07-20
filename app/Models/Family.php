@@ -11,4 +11,9 @@ class Family extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
 }

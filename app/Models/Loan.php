@@ -9,4 +9,14 @@ class Loan extends Model
 {
     /** @use HasFactory<\Database\Factories\LoanFactory> */
     use HasFactory;
+
+    public function family()
+    {
+        return $this->belongsTo(Family::class);
+    }
+
+    public function copies()
+    {
+        return $this->belongsToMany(Copy::class, 'copy_loan');
+    }
 }

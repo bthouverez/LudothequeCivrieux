@@ -8,5 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class Copy extends Model
 {
     use HasFactory;
-    //
+
+    public function loans()
+    {
+        return $this->belongsToMany(Loan::class, 'copy_loan');
+    }
+
+    public function game()
+    {
+        return $this->belongsTo(Game::class);
+    }
 }

@@ -12,18 +12,24 @@ class CopyInfolist
         return $schema
             ->components([
                 TextEntry::make('game_id')
+                    ->label(__('attributes.game_id'))
                     ->numeric(),
-                TextEntry::make('barcode'),
+                TextEntry::make('barcode')
+                    ->label(__('attributes.barcode')),
                 TextEntry::make('acquired_at')
+                    ->label(__('attributes.acquired_at'))
                     ->dateTime()
                     ->placeholder('-'),
                 TextEntry::make('notes')
+                    ->label(__('attributes.notes'))
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('created_at')
+                    ->label(__('attributes.created_at'))
                     ->dateTime()
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
+                    ->label(__('attributes.updated_at'))
                     ->dateTime()
                     ->placeholder('-'),
             ]);

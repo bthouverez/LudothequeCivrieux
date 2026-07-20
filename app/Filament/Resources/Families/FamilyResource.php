@@ -19,6 +19,10 @@ use Filament\Tables\Table;
 class FamilyResource extends Resource
 {
     protected static ?string $model = Family::class;
+    protected static ?int $navigationSort = 1;
+    protected static ?string $navigationLabel = 'Familles';
+    protected static ?string $modelLabel = 'Famille';
+    protected static ?string $pluralModelLabel = 'Familles';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

@@ -16,18 +16,23 @@ class CopiesTable
         return $table
             ->columns([
                 TextColumn::make('game_id')
+                    ->label(__('attributes.game_id'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('barcode')
+                    ->label(__('attributes.barcode'))
                     ->searchable(),
                 TextColumn::make('acquired_at')
+                    ->label(__('attributes.acquired_at'))
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label(__('attributes.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label(__('attributes.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

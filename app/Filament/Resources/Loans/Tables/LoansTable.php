@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Filament\Resources\Loans\Tables;
+
+use App\Models\Loan;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class LoansTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('family.name')
+                    ->label(__('attributes.family_name'))
+                    ->sortable(),
+                TextColumn::make('started_at')
+                    ->label(__('attributes.started_at'))
+                    ->date('d M Y')
+                    ->sortable(),
+                TextColumn::make('limit_at')
+                    ->label(__('attributes.limit_at'))
+                    ->date('d M Y')
+                    ->color(fn (Loan $loan): string => is_null($loan->returned_at) && now()->greaterThan($loan->limit_at) ? 'danger' : '')
+                    ->sortable(),
+                TextColumn::make('returned_at')
+                    ->label(__('attributes.returned_at'))
+                    ->date('d M Y')
+                    ->color('success')
+                    ->sortable(),
+                TextColumn::make('extensions')
+                    ->label(__('attributes.extensions'))
+                    ->numeric()
+                    ->sortable(),
+                TextColumn::make('created_at')
+                    ->label(__('attributes.created_at'))
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->label(__('attributes.updated_at'))
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('started_at', 'desc')
+            ->filters([
+                //
+            ])
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}

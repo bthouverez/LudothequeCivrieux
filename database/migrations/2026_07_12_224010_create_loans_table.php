@@ -14,19 +14,17 @@ return new class extends Migration
         Schema::create('loans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('family_id')->constrained('families')->cascadeOnDelete();
-            $table->date('loan_date');
-            $table->date('loan_date_end');
-            $table->date('loan_date_effective');
+            $table->date('started_at');
+            $table->date('limit_at');
+            $table->date('returned_at')->nullable();
             $table->integer('extensions')->default(0);
             $table->text('notes')->nullable();
             $table->timestamps();
         });
-        Schema::create('game_loan', function (Blueprint $table) {
-            $table->id();
+        Schema::create('copy_loan', function (Blueprint $table) {
             $table->foreignId('loan_id')->constrained('loans')->cascadeOnDelete();
             $table->foreignId('copy_id')->constrained('copies')->cascadeOnDelete();
-            // primary key
-            
+            $table->primary(['loan_id', 'copy_id']);
             $table->timestamps();
         });
     }
@@ -36,6 +34,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('copy_loan');
         Schema::dropIfExists('loans');
     }
 };
