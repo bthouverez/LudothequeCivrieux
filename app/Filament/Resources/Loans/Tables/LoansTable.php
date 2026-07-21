@@ -26,12 +26,14 @@ class LoansTable
                 TextColumn::make('limit_at')
                     ->label(__('attributes.limit_at'))
                     ->date('d M Y')
-                    ->color(fn (Loan $loan): string => is_null($loan->returned_at) && now()->greaterThan($loan->limit_at) ? 'danger' : '')
+                    ->color(fn(Loan $loan
+                    ): string => is_null($loan->returned_at) && now()->greaterThan($loan->limit_at) ? 'danger' : '')
                     ->sortable(),
                 TextColumn::make('returned_at')
                     ->label(__('attributes.returned_at'))
                     ->date('d M Y')
-                    ->color('success')
+                    ->color(fn(Loan $loan
+                    ): string => $loan->returned_at && $loan->returned_at < $loan->limit_at ? 'success' : 'warning')
                     ->sortable(),
                 TextColumn::make('extensions')
                     ->label(__('attributes.extensions'))

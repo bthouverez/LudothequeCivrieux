@@ -21,11 +21,17 @@ class LoanFactory extends Factory
         $limit_at = (clone $started_at)->add(new \DateInterval('P21D'));
 
         $returned_at = null;
-        if ($this->faker->boolean()) {
-            $interval = new \DateInterval('P'.$this->faker->numberBetween(0, 10).'D');
-            $returned_at = $this->faker->boolean()
-                ? (clone $limit_at)->add($interval)
-                : (clone $limit_at)->sub($interval);
+
+        $scenario = $this->faker->numberBetween(1, 3);
+
+        if ($scenario === 2) {
+            // Rendu dans les temps : returned_at < limit_at
+            $daysBeforeLimit = $this->faker->numberBetween(1, 20);
+            $returned_at = (clone $limit_at)->sub(new \DateInterval('P' . $daysBeforeLimit . 'D'));
+        } elseif ($scenario === 3) {
+            // Rendu en retard : returned_at > limit_at
+            $daysAfterLimit = $this->faker->numberBetween(1, 10);
+            $returned_at = (clone $limit_at)->add(new \DateInterval('P' . $daysAfterLimit . 'D'));
         }
 
         return [
