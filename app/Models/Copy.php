@@ -9,6 +9,15 @@ class Copy extends Model
 {
     use HasFactory;
 
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'acquired_at' => 'date',
+        ];
+    }
+
     public function loans()
     {
         return $this->belongsToMany(Loan::class, 'copy_loan');

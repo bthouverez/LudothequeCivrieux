@@ -25,7 +25,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('game_id')->constrained('games')->cascadeOnDelete();
             $table->string('barcode')->unique();
-            $table->timestamp('acquired_at')->nullable();
+            $table->date('acquired_at')->nullable();
             $table->text('notes')->nullable();
             //  etagere         varchar [note: 'Classement physique par âge']
             //  emplacement     varchar

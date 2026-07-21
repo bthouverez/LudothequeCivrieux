@@ -2,7 +2,8 @@
 
 namespace App\Filament\Resources\Copies\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -13,14 +14,22 @@ class CopyForm
     {
         return $schema
             ->components([
-                TextInput::make('game_id')
+                Select::make('game_id')
                     ->label(__('attributes.game_id'))
+                    ->relationship('game', 'title')
+                    ->searchable()
                     ->required()
-                    ->numeric(),
+                    ->createOptionForm([
+                        TextInput::make('title')
+                            ->label(__('attributes.title'))
+                            ->required(),
+                        TextInput::make('image_url')
+                            ->label(__('attributes.image_url')),
+                    ]),
                 TextInput::make('barcode')
                     ->label(__('attributes.barcode'))
                     ->required(),
-                DateTimePicker::make('acquired_at')
+                DatePicker::make('acquired_at')
                     ->label(__('attributes.acquired_at')),
                 Textarea::make('notes')
                     ->label(__('attributes.notes'))

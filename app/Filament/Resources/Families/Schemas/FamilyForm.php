@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Families\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -31,9 +31,9 @@ class FamilyForm
                 TextInput::make('nb_children')
                     ->label(__('attributes.nb_children'))
                     ->numeric(),
-                DateTimePicker::make('member_since')
+                DatePicker::make('member_since')
                     ->label(__('attributes.member_since')),
-                DateTimePicker::make('security_deposit')
+                DatePicker::make('security_deposit')
                     ->label(__('attributes.security_deposit')),
                 Textarea::make('notes')
                     ->label(__('attributes.notes'))

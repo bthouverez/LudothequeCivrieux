@@ -12,6 +12,14 @@ class Family extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return [
+            'member_since' => 'date',
+            'security_deposit' => 'date',
+        ];
+    }
+
     public function loans()
     {
         return $this->hasMany(Loan::class);

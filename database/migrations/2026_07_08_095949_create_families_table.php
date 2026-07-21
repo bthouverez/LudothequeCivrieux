@@ -39,8 +39,8 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->integer('nb_children')->nullable();
-            $table->timestamp('member_since')->nullable();
-            $table->timestamp('security_deposit')->nullable();
+            $table->date('member_since')->nullable();
+            $table->date('security_deposit')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
         });

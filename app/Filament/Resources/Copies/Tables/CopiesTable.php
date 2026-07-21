@@ -14,17 +14,21 @@ class CopiesTable
     public static function configure(Table $table): Table
     {
         return $table
+
+            ->defaultSort('barcode')
             ->columns([
-                TextColumn::make('game_id')
-                    ->label(__('attributes.game_id'))
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('barcode')
                     ->label(__('attributes.barcode'))
+                    ->sortable()
                     ->searchable(),
+                TextColumn::make('game.title')
+                    ->label(__('attributes.game_id'))
+                    ->numeric()
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('acquired_at')
                     ->label(__('attributes.acquired_at'))
-                    ->dateTime()
+                    ->date('d M Y')
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('attributes.created_at'))
@@ -41,8 +45,8 @@ class CopiesTable
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+//                ViewAction::make(),
+//                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -39,11 +39,11 @@ class FamiliesTable
                     ->sortable(),
                 TextColumn::make('member_since')
                     ->label(__('attributes.member_since'))
-                    ->dateTime()
+                    ->date()
                     ->sortable(),
                 TextColumn::make('security_deposit')
                     ->label(__('attributes.security_deposit'))
-                    ->dateTime()
+                    ->date()
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('attributes.created_at'))

@@ -34,11 +34,11 @@ class FamilyInfolist
                     ->placeholder('-'),
                 TextEntry::make('member_since')
                     ->label(__('attributes.member_since'))
-                    ->dateTime()
+                    ->date()
                     ->placeholder('-'),
                 TextEntry::make('security_deposit')
                     ->label(__('attributes.security_deposit'))
-                    ->dateTime()
+                    ->date()
                     ->placeholder('-'),
                 TextEntry::make('notes')
                     ->label(__('attributes.notes'))

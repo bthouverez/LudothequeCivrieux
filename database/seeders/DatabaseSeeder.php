@@ -56,15 +56,19 @@ class DatabaseSeeder extends Seeder
         ]);
         Game::factory()->create([
             'title' => 'Qui est-ce ?',
+            'image_url' => 'https://cdn10.trictrac.net/trictrac/3a/d6/a66e4824694468428fef0ce2382e24aee446.jpeg',
         ]);
         Game::factory()->create([
-            'title' => 'Twist',
+            'title' => 'Twister',
+            'image_url' => 'https://www.didacto.com/18850-large_default/twister.jpg',
         ]);
         Game::factory()->create([
             'title' => 'Jungle speed',
+            'image_url' => 'https://www.spelspul.nl/28762-thickbox_default/jungle-speed.jpg',
         ]);
         Game::factory()->create([
             'title' => 'Qwirkle',
+            'image_url' => 'https://www.espritjeu.com/upload/image/qwirkle-p-image-89696-grande.jpg',
         ]);
 
         Copy::factory()->create([
