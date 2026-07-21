@@ -18,7 +18,7 @@ class FamilyFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->lastName(),
+            'name' => strtoupper($this->faker->lastName()). ' ' . $this->faker->firstName(),
             'address' => $this->faker->streetAddress(),
             'postcode' => $this->faker->postcode(),
             'city' => $this->faker->city(),
@@ -26,7 +26,7 @@ class FamilyFactory extends Factory
             'phone' => $this->faker->unique()->phoneNumber(),
             'nb_children' => $this->faker->numberBetween(1, 5),
             'member_since' => $this->faker->dateTimeBetween('-15 years', 'now'),
-            'security_deposit' => $this->faker->dateTimeBetween('-1 years', 'now'),
+            'security_deposit' => $this->faker->dateTimeBetween('-2 years', 'now'),
             'notes' => $this->faker->paragraph(),
         ];
     }

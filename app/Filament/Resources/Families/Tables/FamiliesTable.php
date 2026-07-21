@@ -14,16 +14,17 @@ class FamiliesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
                     ->label(__('attributes.name'))
                     ->searchable(),
-                TextColumn::make('address')
-                    ->label(__('attributes.address'))
-                    ->searchable(),
-                TextColumn::make('postcode')
-                    ->label(__('attributes.postcode'))
-                    ->searchable(),
+//                TextColumn::make('address')
+//                    ->label(__('attributes.address'))
+//                    ->searchable(),
+//                TextColumn::make('postcode')
+//                    ->label(__('attributes.postcode'))
+//                    ->searchable(),
                 TextColumn::make('city')
                     ->label(__('attributes.city'))
                     ->searchable(),
@@ -39,12 +40,16 @@ class FamiliesTable
                     ->sortable(),
                 TextColumn::make('member_since')
                     ->label(__('attributes.member_since'))
-                    ->date()
+                    ->date('d M Y')
                     ->sortable(),
                 TextColumn::make('security_deposit')
                     ->label(__('attributes.security_deposit'))
-                    ->date()
-                    ->sortable(),
+                    ->date('d M Y')
+                    ->sortable()
+                    ->color(fn($record
+                    ) => $record->security_deposit && \Carbon\Carbon::parse($record->security_deposit)->lt(now()->subYear())
+                        ? 'warning'
+                        : 'success'),
                 TextColumn::make('created_at')
                     ->label(__('attributes.created_at'))
                     ->dateTime()
@@ -60,8 +65,8 @@ class FamiliesTable
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+//                ViewAction::make(),
+//                EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

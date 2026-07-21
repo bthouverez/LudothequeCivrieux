@@ -25,7 +25,7 @@ return [
     'city' => 'Ville',
     'email' => 'E-mail',
     'phone' => 'Téléphone',
-    'nb_children' => "Nombre d'enfants",
+    'nb_children' => "Enfants",
     'member_since' => 'Membre depuis',
     'security_deposit' => 'Caution',
 
