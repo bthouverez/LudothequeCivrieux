@@ -8,7 +8,9 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class LoansTable
 {
@@ -52,7 +54,11 @@ class LoansTable
             ])
             ->defaultSort('started_at', 'desc')
             ->filters([
-                //
+                Filter::make('late')
+                    ->label('En retard')
+                    ->query(fn (Builder $query): Builder => $query
+                        ->whereNull('returned_at')
+                        ->where('limit_at', '<', now())),
             ])
             ->recordActions([
 //                ViewAction::make(),

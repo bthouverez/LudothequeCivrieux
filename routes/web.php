@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Loan;
 use Illuminate\Support\Facades\Route;
 
 \Illuminate\Support\Facades\Auth::login(\App\Models\User::first());
@@ -9,9 +10,5 @@ Route::get('/', function () {
 });
 
 Route::get('/test', function () {
-   $f = \App\Models\Family::find(3);
-//   dd($f, $f->loans);
-
-   $l = \App\Models\Loan::first();
-   dd($l, $l->family);
+    echo Loan::where('returned_at', null)->where('limit_at', '<', now())->get()->map->family->map->name;
 });

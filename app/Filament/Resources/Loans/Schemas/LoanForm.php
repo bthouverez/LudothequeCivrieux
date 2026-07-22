@@ -28,8 +28,7 @@ class LoanForm
                     ->default(now()->addDays(21))
                     ->required(),
                 DatePicker::make('returned_at')
-                    ->label(__('attributes.returned_at'))
-                    ->required(),
+                    ->label(__('attributes.returned_at')),
                 TextInput::make('extensions')
                     ->label(__('attributes.extensions'))
                     ->required()
