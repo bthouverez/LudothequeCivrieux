@@ -23,6 +23,7 @@ class FamilyResource extends Resource
     protected static ?string $navigationLabel = 'Familles';
     protected static ?string $modelLabel = 'Famille';
     protected static ?string $pluralModelLabel = 'Familles';
+    protected static string|null|\UnitEnum $navigationGroup = 'Données';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

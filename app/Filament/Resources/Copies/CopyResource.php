@@ -23,6 +23,7 @@ class CopyResource extends Resource
     protected static ?string $navigationLabel = 'Exemplaires';
     protected static ?string $modelLabel = 'Exemplaire';
     protected static ?string $pluralModelLabel = 'Exemplaires';
+    protected static string|null|\UnitEnum $navigationGroup = 'Données';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

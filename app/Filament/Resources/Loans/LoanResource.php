@@ -23,6 +23,7 @@ class LoanResource extends Resource
     protected static ?string $navigationLabel = 'Prêts';
     protected static ?string $modelLabel = 'Prêt';
     protected static ?string $pluralModelLabel = 'Prêts';
+    protected static string|null|\UnitEnum $navigationGroup = 'Données';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
