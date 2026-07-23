@@ -37,10 +37,10 @@ class LoansTable
                     ->color(fn(Loan $loan
                     ): string => $loan->returned_at && $loan->returned_at < $loan->limit_at ? 'success' : 'warning')
                     ->sortable(),
-                TextColumn::make('extensions')
-                    ->label(__('attributes.extensions'))
-                    ->numeric()
-                    ->sortable(),
+//                TextColumn::make('extensions')
+//                    ->label(__('attributes.extensions'))
+//                    ->numeric()
+//                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label(__('attributes.created_at'))
                     ->dateTime()
@@ -54,6 +54,10 @@ class LoansTable
             ])
             ->defaultSort('started_at', 'desc')
             ->filters([
+                Filter::make('ongoing')
+                    ->label('En cours')
+                    ->query(fn (Builder $query): Builder => $query
+                        ->whereNull('returned_at')),
                 Filter::make('late')
                     ->label('En retard')
                     ->query(fn (Builder $query): Builder => $query

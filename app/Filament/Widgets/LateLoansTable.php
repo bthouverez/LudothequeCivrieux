@@ -17,22 +17,24 @@ class LateLoansTable extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Loan::query()
+            ->query(fn(): Builder => Loan::query()
                 ->whereNull('returned_at')
                 ->where('limit_at', '<', now()))
             ->columns([
                 TextColumn::make('family.name')
-                ->label(__('attributes.family_id')),
+                    ->label(__('attributes.family_id')),
                 TextColumn::make('limit_at')
-                ->date('d M Y')
-                ->color('danger'),
+                    ->label(__('attributes.limit_at'))
+                    ->date('d M Y')
+                    ->color('danger'),
                 TextColumn::make('late_days')
                     ->label('Retard')
-                    ->state(fn (Loan $record): int => -now()->diffInDays($record->limit_at))
+                    ->state(fn(Loan $record): int => -now()->diffInDays($record->limit_at))
                     ->suffix(' jours')
                     ->color('danger'),
                 //
             ])
+            ->emptyStateHeading('Aucun prêt en retard')
             ->filters([
                 //
             ])

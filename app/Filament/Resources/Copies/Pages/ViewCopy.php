@@ -9,6 +9,7 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewCopy extends ViewRecord
 {
     protected static string $resource = CopyResource::class;
+    protected string $view = 'copies.show';
 
     protected function getHeaderActions(): array
     {

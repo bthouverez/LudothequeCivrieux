@@ -12,6 +12,9 @@ return [
     |
     */
 
+    'status' => 'Statut',
+    'loans' => 'prêts',
+
     // Commun
     'notes' => 'Notes',
     'description' => 'Description',

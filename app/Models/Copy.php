@@ -27,4 +27,14 @@ class Copy extends Model
     {
         return $this->belongsTo(Game::class);
     }
+
+    public function isAvailable() : bool
+    {
+        return !$this->loans()->whereNull('returned_at')->exists();
+    }
+
+    public function activeLoan() : ?Loan
+    {
+        return $this->loans()->whereNull('returned_at')->first();
+    }
 }

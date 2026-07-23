@@ -109,8 +109,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-        $loanCount = 25;
-        $maxCopiesPerLoan = 2;
+        $loanCount = 5;
+        $maxCopiesPerLoan = 3;
 
         $loans = Loan::factory($loanCount)->create();
 

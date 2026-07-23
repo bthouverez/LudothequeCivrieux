@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Copies\Tables;
 
+use App\Models\Copy;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -30,6 +31,14 @@ class CopiesTable
                     ->label(__('attributes.acquired_at'))
                     ->date('d M Y')
                     ->sortable(),
+                TextColumn::make('is_available')
+                    ->label(__('attributes.status'))
+                    ->badge()
+                    ->sortable()
+                    ->state(function (Copy $record): string {
+                        return $record->isAvailable() ? 'Disponible' : 'Emprunté';
+                    })
+                    ->color(fn(Copy $copy): string => $copy->isAvailable() ? 'success' : 'danger'),
                 TextColumn::make('created_at')
                     ->label(__('attributes.created_at'))
                     ->dateTime()

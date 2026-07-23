@@ -28,36 +28,38 @@
             }
         }
     @endphp
+    <x-filament::section>
+        <div class="mb-4 w-full rounded-lg px-4 py-3 font-medium {{ $statusClass }}">
+            {{ $statusText }}
+        </div>
 
-    <div class="mb-4 w-full rounded-lg px-4 py-3 font-medium {{ $statusClass }}">
-        {{ $statusText }}
-    </div>
+        {{ $this->content }} {{-- This will render the content of the page defined in the `content()` method, which can be removed if you want to start from scratch --}}
 
-    {{ $this->content }} {{-- This will render the content of the page defined in the `content()` method, which can be removed if you want to start from scratch --}}
-
-<table class="min-w-full divide-y divide-gray-200">
-    <thead>
-        <tr>
-            <th class="px-4 py-2 text-left">Image</th>
-            <th class="px-4 py-2 text-left">Jeu</th>
-            <th class="px-4 py-2 text-left">Code-barre</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($loan->copies as $copy)
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead>
             <tr>
-                <td class="px-4 py-2">
-                    @if($copy->game->image_url)
-                        <img src="{{ $copy->game->image_url }}" alt="{{ $copy->game->title }}" class="h-12 w-12 object-cover rounded">
-                    @else
-                        <span>\-</span>
-                    @endif
-                </td>
-                <td class="px-4 py-2">{{ $copy->game->title }}</td>
-                <td class="px-4 py-2">{{ $copy->barcode }}</td>
+                <th class="px-4 py-2 text-left">Image</th>
+                <th class="px-4 py-2 text-left">Jeu</th>
+                <th class="px-4 py-2 text-left">Code-barre</th>
             </tr>
-        @endforeach
-    </tbody>
-</table>
+            </thead>
+            <tbody>
+            @foreach($loan->copies as $copy)
+                <tr>
+                    <td class="px-4 py-2">
+                        @if($copy->game->image_url)
+                            <img src="{{ $copy->game->image_url }}" alt="{{ $copy->game->title }}"
+                                 class="h-12 w-12 object-cover rounded">
+                        @else
+                            <span>\-</span>
+                        @endif
+                    </td>
+                    <td class="px-4 py-2">{{ $copy->game->title }}</td>
+                    <td class="px-4 py-2">{{ $copy->barcode }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+        </x-filament-section>
 
 </x-filament-panels::page>

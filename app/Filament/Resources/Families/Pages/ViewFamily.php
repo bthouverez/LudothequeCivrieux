@@ -9,6 +9,7 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewFamily extends ViewRecord
 {
     protected static string $resource = FamilyResource::class;
+    protected string $view = 'families.show';
 
     protected function getHeaderActions(): array
     {
