@@ -210,13 +210,20 @@
                             </label>
 
                             <x-filament::input.wrapper>
-                                <x-filament::input.select id="selectedFamilyId" wire:model="selectedFamilyId">
+                                <x-filament::input.select id="selectedFamilyId" wire:model.live="selectedFamilyId">
                                     <option value="">Choisir une famille&hellip;</option>
                                     @foreach ($this->families() as $family)
                                         <option value="{{ $family->id }}">{{ $family->name }}</option>
                                     @endforeach
                                 </x-filament::input.select>
                             </x-filament::input.wrapper>
+
+                            @if ($quotaInfo = $this->selectedFamilyQuota())
+                                <x-filament::badge :color="$quotaInfo['projected'] > $quotaInfo['quota'] ? 'danger' : 'gray'">
+                                    {{ $quotaInfo['projected'] }} / {{ $quotaInfo['quota'] }} jeux (quota : nb
+                                    enfants + 1)
+                                </x-filament::badge>
+                            @endif
                         </div>
 
                         <div class="flex gap-2">
