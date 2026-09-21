@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Loan;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-\Illuminate\Support\Facades\Auth::login(\App\Models\User::first());
+# Auth::login(User::first());
 
 Route::get('/', function () {
     return redirect('/admin');
