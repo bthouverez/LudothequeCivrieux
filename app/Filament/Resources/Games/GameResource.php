@@ -29,6 +29,15 @@ class GameResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    /**
+     * Pas de gestion directe des jeux : ils se créent à la volée depuis le
+     * formulaire Exemplaire, pour garder l'application simple.
+     */
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return GameForm::configure($schema);

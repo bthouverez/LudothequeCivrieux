@@ -35,6 +35,7 @@ return [
     // Jeux
     'title' => 'Titre',
     'category_id' => 'Catégorie',
+    'label' => 'Libellé',
     'image_url' => 'Image',
 
     // Exemplaires
