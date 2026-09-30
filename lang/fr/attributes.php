@@ -42,6 +42,7 @@ return [
     'game_id' => 'Jeu',
     'barcode' => 'Code-barres',
     'acquired_at' => "Date d'acquisition",
+    'purchase_price' => "Prix d'achat",
 
     // Prêts
     'family_id' => 'Famille',

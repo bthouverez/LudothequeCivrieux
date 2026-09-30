@@ -23,6 +23,10 @@ class CopyInfolist
                     ->label(__('attributes.acquired_at'))
                     ->date('d M Y')
                     ->placeholder('-'),
+                TextEntry::make('purchase_price')
+                    ->label(__('attributes.purchase_price'))
+                    ->money('EUR')
+                    ->placeholder('-'),
                 TextEntry::make('notes')
                     ->label(__('attributes.notes'))
                     ->placeholder('-')

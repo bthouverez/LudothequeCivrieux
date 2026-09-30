@@ -41,6 +41,13 @@ class CopyForm
                     ->required(),
                 DatePicker::make('acquired_at')
                     ->label(__('attributes.acquired_at')),
+                TextInput::make('purchase_price')
+                    ->label(__('attributes.purchase_price'))
+                    ->numeric()
+                    ->step(0.01)
+                    ->minValue(0)
+                    ->prefix('€')
+                    ->helperText('0 si le jeu a été donné.'),
                 Textarea::make('notes')
                     ->label(__('attributes.notes'))
                     ->columnSpanFull(),
