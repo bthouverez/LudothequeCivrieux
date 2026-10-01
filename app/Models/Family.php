@@ -25,6 +25,16 @@ class Family extends Model
         return $this->hasMany(Loan::class);
     }
 
+    public function activeLoans()
+    {
+        return $this->loans()->whereNull('returned_at')->orderByDesc('started_at');
+    }
+
+    public function pastLoans()
+    {
+        return $this->loans()->whereNotNull('returned_at')->orderByDesc('started_at');
+    }
+
     /**
      * Quota d'emprunt simultané : nombre d'enfants + 1.
      */

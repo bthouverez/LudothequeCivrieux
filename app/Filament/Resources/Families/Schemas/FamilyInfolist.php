@@ -2,9 +2,14 @@
 
 namespace App\Filament\Resources\Families\Schemas;
 
+use App\Models\Family;
+use App\Models\Loan;
 use Filament\Actions\Action;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class FamilyInfolist
@@ -62,6 +67,56 @@ class FamilyInfolist
                     ->label(__('attributes.notes'))
                     ->placeholder('-')
                     ->columnSpanFull(),
+
+                Section::make('Prêt en cours')
+                    ->icon('heroicon-o-clock')
+                    ->visible(fn (Family $record): bool => $record->activeLoans()->exists())
+                    ->columnSpanFull()
+                    ->schema([
+                        RepeatableEntry::make('activeLoans')
+                            ->hiddenLabel()
+                            ->table([
+                                TableColumn::make('Jeux'),
+                                TableColumn::make(__('attributes.started_at')),
+                                TableColumn::make(__('attributes.limit_at')),
+                            ])
+                            ->schema([
+                                TextEntry::make('copies')
+                                    ->state(fn (Loan $record): string => $record->copies
+                                        ->map(fn ($copy) => $copy->game?->title)
+                                        ->join(', ')),
+                                TextEntry::make('started_at')
+                                    ->date('d M Y'),
+                                TextEntry::make('limit_at')
+                                    ->date('d M Y')
+                                    ->color(fn (Loan $record): string => now()->greaterThan($record->limit_at) ? 'danger' : 'gray'),
+                            ]),
+                    ]),
+
+                Section::make('Historique des prêts passés')
+                    ->icon('heroicon-o-archive-box')
+                    ->visible(fn (Family $record): bool => $record->pastLoans()->exists())
+                    ->columnSpanFull()
+                    ->schema([
+                        RepeatableEntry::make('pastLoans')
+                            ->hiddenLabel()
+                            ->table([
+                                TableColumn::make('Jeux'),
+                                TableColumn::make(__('attributes.started_at')),
+                                TableColumn::make(__('attributes.returned_at')),
+                            ])
+                            ->schema([
+                                TextEntry::make('copies')
+                                    ->state(fn (Loan $record): string => $record->copies
+                                        ->map(fn ($copy) => $copy->game?->title)
+                                        ->join(', ')),
+                                TextEntry::make('started_at')
+                                    ->date('d M Y'),
+                                TextEntry::make('returned_at')
+                                    ->date('d M Y')
+                                    ->color(fn (Loan $record): string => $record->returned_at > $record->limit_at ? 'warning' : 'gray'),
+                            ]),
+                    ]),
 //                TextEntry::make('created_at')
 //                    ->label(__('attributes.created_at'))
 //                    ->dateTime()
