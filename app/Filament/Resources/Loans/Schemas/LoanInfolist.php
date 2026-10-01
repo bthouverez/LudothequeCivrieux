@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\Loans\Schemas;
 
+use App\Filament\Resources\Families\FamilyResource;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Schema;
 use Filament\Actions\Action;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\IconPosition;
 
 class LoanInfolist
 {
@@ -15,7 +18,13 @@ class LoanInfolist
             ->components([
                 TextEntry::make('family.name')
                     ->label(__('attributes.family_name'))
-                    ->numeric(),
+                    ->color('info')
+                    ->weight(FontWeight::SemiBold)
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->iconPosition(IconPosition::After)
+                    ->url(fn ($record): ?string => $record->family
+                        ? FamilyResource::getUrl('view', ['record' => $record->family])
+                        : null),
                 TextEntry::make('started_at')
                     ->label(__('attributes.started_at'))
                     ->date('d M Y'),
