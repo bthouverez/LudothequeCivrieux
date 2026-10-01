@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Copy;
 use App\Models\Family;
 use App\Models\Game;
@@ -14,11 +15,17 @@ class TestDataSeeder extends Seeder
 {
     /**
      * Seed families, copies and a realistic loan history on top of the real
-     * game catalog (categories/games) already seeded by OldDataSeeder.
-     * Dev/demo only.
+     * game catalog (categories/games). Seeds that catalog itself via
+     * OldDataSeeder if it isn't there yet, so this seeder works standalone
+     * (e.g. called directly from DatabaseSeeder) as well as on top of an
+     * already-seeded database. Dev/demo only.
      */
     public function run(): void
     {
+        if (Category::count() === 0) {
+            $this->call(OldDataSeeder::class);
+        }
+
         Family::factory(25)->create();
 
         $games = Game::inRandomOrder()->limit(28)->get();
