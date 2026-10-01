@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Copies\Schemas;
 
+use App\Filament\Resources\Families\FamilyResource;
 use App\Models\Copy;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -40,7 +41,11 @@ class CopyInfolist
                     ->schema([
                         TextEntry::make('borrower')
                             ->label('Emprunté par')
-                            ->state(fn (Copy $record): ?string => $record->activeLoan()?->family?->name),
+                            ->state(fn (Copy $record): ?string => $record->activeLoan()?->family?->name)
+                            ->color('primary')
+                            ->url(fn (Copy $record): ?string => $record->activeLoan()?->family
+                                ? FamilyResource::getUrl('view', ['record' => $record->activeLoan()->family])
+                                : null),
                         TextEntry::make('loan_started_at')
                             ->label(__('attributes.started_at'))
                             ->state(fn (Copy $record) => $record->activeLoan()?->started_at)
