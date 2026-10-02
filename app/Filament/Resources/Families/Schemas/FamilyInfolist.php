@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Families\Schemas;
 
+use App\Filament\Resources\Loans\LoanResource;
 use App\Models\Family;
 use App\Models\Loan;
 use Filament\Actions\Action;
@@ -11,6 +12,8 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\IconPosition;
 
 class FamilyInfolist
 {
@@ -81,10 +84,14 @@ class FamilyInfolist
                                 TableColumn::make(__('attributes.limit_at')),
                             ])
                             ->schema([
-                                TextEntry::make('copies')
-                                    ->state(fn (Loan $record): string => $record->copies
-                                        ->map(fn ($copy) => $copy->game?->title)
-                                        ->join(', ')),
+                                TextEntry::make('copies_count')
+                                    ->label('Jeux')
+                                    ->state(fn (Loan $record): string => self::formatCopiesCount($record))
+                                    ->color('info')
+                                    ->weight(FontWeight::SemiBold)
+                                    ->icon('heroicon-o-arrow-top-right-on-square')
+                                    ->iconPosition(IconPosition::After)
+                                    ->url(fn (Loan $record): string => LoanResource::getUrl('view', ['record' => $record])),
                                 TextEntry::make('started_at')
                                     ->date('d M Y'),
                                 TextEntry::make('limit_at')
@@ -106,10 +113,14 @@ class FamilyInfolist
                                 TableColumn::make(__('attributes.returned_at')),
                             ])
                             ->schema([
-                                TextEntry::make('copies')
-                                    ->state(fn (Loan $record): string => $record->copies
-                                        ->map(fn ($copy) => $copy->game?->title)
-                                        ->join(', ')),
+                                TextEntry::make('copies_count')
+                                    ->label('Jeux')
+                                    ->state(fn (Loan $record): string => self::formatCopiesCount($record))
+                                    ->color('info')
+                                    ->weight(FontWeight::SemiBold)
+                                    ->icon('heroicon-o-arrow-top-right-on-square')
+                                    ->iconPosition(IconPosition::After)
+                                    ->url(fn (Loan $record): string => LoanResource::getUrl('view', ['record' => $record])),
                                 TextEntry::make('started_at')
                                     ->date('d M Y'),
                                 TextEntry::make('returned_at')
@@ -126,5 +137,12 @@ class FamilyInfolist
 //                    ->dateTime()
 //                    ->placeholder('-'),
             ]);
+    }
+
+    private static function formatCopiesCount(Loan $loan): string
+    {
+        $count = $loan->copies->count();
+
+        return $count.' '.($count === 1 ? 'jeu' : 'jeux');
     }
 }
