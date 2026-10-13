@@ -39,6 +39,11 @@ class LateLoansTable extends TableWidget
                     ->label('Dernier mail de relance')
                     ->dateTime('d M Y à H:i')
                     ->placeholder('Jamais envoyé'),
+                TextColumn::make('last_reminder_ago')
+                    ->label('Depuis')
+                    ->state(fn(Loan $record) => $record->last_reminder_sent_at)
+                    ->since()
+                    ->placeholder('-'),
             ])
             ->emptyStateHeading('Aucun prêt en retard')
             ->filters([
