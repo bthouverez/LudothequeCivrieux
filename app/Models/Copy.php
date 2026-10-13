@@ -15,6 +15,7 @@ class Copy extends Model
     {
         return [
             'acquired_at' => 'date',
+            'purchase_price' => 'float',
         ];
     }
 

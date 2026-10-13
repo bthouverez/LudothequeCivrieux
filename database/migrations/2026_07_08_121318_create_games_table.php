@@ -11,6 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('label')->unique();
+            $table->timestamps();
+        });
+
         Schema::create('games', function (Blueprint $table) {
             $table->id();
             $table->string('title');
@@ -32,13 +38,6 @@ return new class extends Migration
             //  pretable        boolean [default: true, note: 'false = consultation sur place uniquement']
             $table->timestamps();
         });
-
-        Schema::create('categories', function (Blueprint $table) {
-            $table->id();
-            $table->string('label')->unique();
-            $table->timestamps();
-        });
-
     }
 
     /**
@@ -46,8 +45,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('categories');
         Schema::dropIfExists('copies');
         Schema::dropIfExists('games');
+        Schema::dropIfExists('categories');
     }
 };

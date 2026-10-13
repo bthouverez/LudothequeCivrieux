@@ -150,7 +150,34 @@ class Scans extends Page
      */
     public function families(): Collection
     {
-        return Family::query()->orderBy('name')->get(['id', 'name']);
+        return Family::query()->orderBy('name')->get(['id', 'name', 'nb_children']);
+    }
+
+    /**
+     * Quota d'emprunt de la famille sélectionnée, pour affichage dans le panier.
+     *
+     * @return array{family: Family, active: int, quota: int, projected: int}|null
+     */
+    public function selectedFamilyQuota(): ?array
+    {
+        if (! $this->selectedFamilyId) {
+            return null;
+        }
+
+        $family = Family::find($this->selectedFamilyId);
+
+        if (! $family) {
+            return null;
+        }
+
+        $active = $family->activeCopiesCount();
+
+        return [
+            'family' => $family,
+            'active' => $active,
+            'quota' => $family->loanQuota(),
+            'projected' => $active + count($this->cart),
+        ];
     }
 
     public function validateLoan(): void
@@ -159,6 +186,20 @@ class Scans extends Page
             Notification::make()
                 ->title('Sélectionnez une famille et au moins un exemplaire avant de valider.')
                 ->warning()
+                ->send();
+
+            return;
+        }
+
+        $family = Family::find($this->selectedFamilyId);
+        $quota = $family->loanQuota();
+        $projected = $family->activeCopiesCount() + count($this->cart);
+
+        if ($projected > $quota) {
+            Notification::make()
+                ->title('Quota dépassé')
+                ->body("{$family->name} emprunterait {$projected} jeu(x) au total, pour un quota de {$quota} (nb enfants + 1).")
+                ->danger()
                 ->send();
 
             return;

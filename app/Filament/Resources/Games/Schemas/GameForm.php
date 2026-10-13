@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Games\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -16,9 +17,10 @@ class GameForm
                 TextInput::make('title')
                     ->label(__('attributes.title'))
                     ->required(),
-                TextInput::make('category_id')
+                Select::make('category_id')
                     ->label(__('attributes.category_id'))
-                    ->numeric(),
+                    ->relationship('category', 'label')
+                    ->searchable(),
                 TextInput::make('description')
                     ->label(__('attributes.description')),
                 Textarea::make('notes')

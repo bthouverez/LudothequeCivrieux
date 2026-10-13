@@ -35,12 +35,14 @@ return [
     // Jeux
     'title' => 'Titre',
     'category_id' => 'Catégorie',
+    'label' => 'Libellé',
     'image_url' => 'Image',
 
     // Exemplaires
     'game_id' => 'Jeu',
     'barcode' => 'Code-barres',
     'acquired_at' => "Date d'acquisition",
+    'purchase_price' => "Prix d'achat",
 
     // Prêts
     'family_id' => 'Famille',

@@ -2,128 +2,145 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Category;
+use App\Models\Copy;
+use App\Models\Family;
+use App\Models\Game;
+use App\Models\Loan;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TestDataSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Seed families, copies and a realistic loan history on top of the real
+     * game catalog (categories/games). Seeds that catalog itself via
+     * OldDataSeeder if it isn't there yet, so this seeder works standalone
+     * (e.g. called directly from DatabaseSeeder) as well as on top of an
+     * already-seeded database. Dev/demo only.
      */
     public function run(): void
     {
+        if (Category::count() === 0) {
+            $this->call(OldDataSeeder::class);
+        }
 
         Family::factory(25)->create();
 
+        $games = Game::inRandomOrder()->limit(28)->get();
 
-        $categories = [
-            'Apprentissage', 'Construction', 'Construction magnétique', 'Coopératif',
-            'Créativité', 'Découverte', 'Déguisements', 'Dextérité', 'Hasard',
-            'Mémoire', 'Mimes et bruits', 'Observation', 'Puzzle', 'Quizz',
-            'Réflexion', 'Stratégie',
-        ];
+        $copies = $games->values()->map(fn (Game $game, int $index) => Copy::factory()->create([
+            'game_id' => $game->id,
+            'barcode' => 'LUDO-'.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
+        ]));
 
-        foreach ($categories as $label) {
-            Category::create(['label' => $label]);
+        $this->seedLoans($copies, Family::pluck('id'), loanCount: 45, maxCopiesPerLoan: 3);
+    }
+
+    /**
+     * Builds a chronological loan history: every loan is assigned only
+     * copies that are actually free for its whole period, so a copy is
+     * never attached to two loans at once. Produces a mix of ongoing,
+     * overdue and returned (on time or late) loans.
+     */
+    private function seedLoans(Collection $copies, Collection $familyIds, int $loanCount, int $maxCopiesPerLoan): void
+    {
+        $copyIds = $copies->pluck('id')->all();
+
+        if (empty($copyIds) || $familyIds->isEmpty()) {
+            return;
         }
 
-        Game::factory()->create([
-            'title' => 'UNO',
-            'description' => 'Jeu de cartes',
-            'category_id' => 15,
-            'image_url' => 'https://media.cdnws.com/_i/147053/19601/2560/2/uno-une-gamme-de-collection-complete-le-palais-des-goodies.png',
-        ]);
-        Game::factory()->create([
-            'title' => 'My first animal train',
-            'category_id' => 1,
-            'image_url' => 'https://m.media-amazon.com/images/I/815zwWX6zlL._AC_UF1000,1000_QL80_.jpg',
-        ]);
-        Game::factory()->create([
-            'title' => 'Qui est-ce ?',
-            'image_url' => 'https://cdn10.trictrac.net/trictrac/3a/d6/a66e4824694468428fef0ce2382e24aee446.jpeg',
-        ]);
-        Game::factory()->create([
-            'title' => 'Twister',
-            'image_url' => 'https://www.didacto.com/18850-large_default/twister.jpg',
-        ]);
-        Game::factory()->create([
-            'title' => 'Jungle speed',
-            'image_url' => 'https://www.spelspul.nl/28762-thickbox_default/jungle-speed.jpg',
-        ]);
-        Game::factory()->create([
-            'title' => 'Qwirkle',
-            'image_url' => 'https://www.espritjeu.com/upload/image/qwirkle-p-image-89696-grande.jpg',
-        ]);
+        $now = now();
+        $neverReturned = $now->copy()->addYears(50);
 
-        Copy::factory()->create([
-            'game_id' => 1,
-            'barcode' => 'LUDO-0999',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 1,
-            'barcode' => 'LUDO-0998',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 1,
-            'barcode' => 'LUDO-0997',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 2,
-            'barcode' => 'LUDO-0996',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 3,
-            'barcode' => 'LUDO-0995',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 4,
-            'barcode' => 'LUDO-0994',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 5,
-            'barcode' => 'LUDO-0993',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 5,
-            'barcode' => 'LUDO-0992',
-        ]);
-        Copy::factory()->create([
-            'game_id' => 6,
-            'barcode' => 'LUDO-0991',
-        ]);
+        $plans = collect(range(1, $loanCount))
+            ->map(fn () => $this->planLoan($familyIds, $now))
+            ->sortBy('started_at')
+            ->values();
 
+        $busyUntil = array_fill_keys($copyIds, null);
+        $pivotRows = [];
 
-        $loanCount = 5;
-        $maxCopiesPerLoan = 3;
+        foreach ($plans as $plan) {
+            $availableCopyIds = collect($copyIds)
+                ->shuffle()
+                ->filter(fn ($copyId) => $busyUntil[$copyId] === null
+                    || $plan['started_at']->greaterThanOrEqualTo($busyUntil[$copyId]))
+                ->take(random_int(1, $maxCopiesPerLoan));
 
-        $loans = Loan::factory($loanCount)->create();
-
-        $copyIds = Copy::query()->pluck('id')->all();
-        $copyCount = count($copyIds);
-
-        if ($copyCount > 0) {
-            $now = now();
-            $pivotRows = [];
-
-            foreach ($loans as $loan) {
-                $copiesPerLoan = random_int(1, min($maxCopiesPerLoan, $copyCount));
-
-                $selectedCopyIds = collect($copyIds)
-                    ->shuffle()
-                    ->take($copiesPerLoan)
-                    ->all();
-
-                foreach ($selectedCopyIds as $copyId) {
-                    $pivotRows[] = [
-                        'loan_id' => $loan->id,
-                        'copy_id' => $copyId,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
-                }
+            if ($availableCopyIds->isEmpty()) {
+                continue; // no copy free for this period, skip this loan
             }
 
+            $loan = Loan::create([
+                'family_id' => $plan['family_id'],
+                'started_at' => $plan['started_at'],
+                'limit_at' => $plan['limit_at'],
+                'returned_at' => $plan['returned_at'],
+                'extensions' => $plan['extensions'],
+                'notes' => fake()->boolean(20) ? fake()->sentence() : null,
+            ]);
+
+            $busyFrom = $plan['returned_at'] ?? $neverReturned;
+
+            foreach ($availableCopyIds as $copyId) {
+                $busyUntil[$copyId] = $busyFrom;
+                $pivotRows[] = [
+                    'loan_id' => $loan->id,
+                    'copy_id' => $copyId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        if (! empty($pivotRows)) {
             DB::table('copy_loan')->insert($pivotRows);
         }
+    }
+
+    /**
+     * @return array{family_id: int, started_at: \Illuminate\Support\Carbon, limit_at: \Illuminate\Support\Carbon, returned_at: ?\Illuminate\Support\Carbon, extensions: int}
+     */
+    private function planLoan(Collection $familyIds, $now): array
+    {
+        $startedAt = $now->copy()->subDays(random_int(1, 120));
+        $extensions = random_int(0, 2);
+        $limitAt = $startedAt->copy()->addDays(21 + $extensions * 21);
+
+        $isOverdue = $limitAt->lessThan($now);
+
+        if (! $isOverdue) {
+            // Still within the loan period: either still out, or already
+            // brought back early.
+            $returnedAt = random_int(1, 100) <= 55
+                ? null
+                : $startedAt->copy()->addDays(random_int(1, max(1, $startedAt->diffInDays($now))));
+        } else {
+            $roll = random_int(1, 100);
+            $returnedAt = match (true) {
+                $roll <= 35 => null, // still out, now overdue
+                $roll <= 75 => $this->clamp( // brought back late
+                    $limitAt->copy()->addDays(random_int(1, 10)),
+                    $now
+                ),
+                default => $startedAt->copy()->addDays(random_int(1, max(1, $startedAt->diffInDays($limitAt)))), // was returned on time, in the past
+            };
+        }
+
+        return [
+            'family_id' => $familyIds->random(),
+            'started_at' => $startedAt,
+            'limit_at' => $limitAt,
+            'returned_at' => $returnedAt,
+            'extensions' => $extensions,
+        ];
+    }
+
+    private function clamp($date, $max)
+    {
+        return $date->greaterThan($max) ? $max->copy() : $date;
     }
 }

@@ -19,9 +19,9 @@ class GamesTable
                 TextColumn::make('title')
                     ->label(__('attributes.title'))
                     ->searchable(),
-                TextColumn::make('category_id')
+                TextColumn::make('category.label')
                     ->label(__('attributes.category_id'))
-                    ->numeric()
+                    ->searchable()
                     ->sortable(),
                 TextColumn::make('description')
                     ->label(__('attributes.description'))

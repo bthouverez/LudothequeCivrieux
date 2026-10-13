@@ -31,6 +31,11 @@ class CopiesTable
                     ->label(__('attributes.acquired_at'))
                     ->date('d M Y')
                     ->sortable(),
+                TextColumn::make('purchase_price')
+                    ->label(__('attributes.purchase_price'))
+                    ->money('EUR')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('is_available')
                     ->label(__('attributes.status'))
                     ->badge()
