@@ -19,6 +19,25 @@ class Copy extends Model
         ];
     }
 
+    /**
+     * Accepts either the short number typed by hand (e.g. "526") or the full
+     * "LUDO-XXXX" code sent by the barcode scanner.
+     */
+    public static function normalizeBarcode(string $barcode): string
+    {
+        $barcode = trim($barcode);
+
+        if (preg_match('/^LUDO-\d+$/i', $barcode)) {
+            return strtoupper($barcode);
+        }
+
+        if (preg_match('/^\d{1,4}$/', $barcode)) {
+            return 'LUDO-'.str_pad($barcode, 4, '0', STR_PAD_LEFT);
+        }
+
+        return $barcode;
+    }
+
     public function loans()
     {
         return $this->belongsToMany(Loan::class, 'copy_loan');

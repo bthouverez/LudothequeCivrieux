@@ -55,7 +55,7 @@ class Scans extends Page
         $barcode = trim($this->barcode);
 
         $this->searched = filled($barcode);
-        $this->resolvedBarcode = filled($barcode) ? $this->normalizeBarcode($barcode) : null;
+        $this->resolvedBarcode = filled($barcode) ? Copy::normalizeBarcode($barcode) : null;
 
         $this->copy = $this->resolvedBarcode
             ? Copy::query()
@@ -75,24 +75,6 @@ class Scans extends Page
         $this->searched = false;
         $this->resolvedBarcode = null;
     }
-
-    /**
-     * Accepts either the 4-digit suffix typed/scanned, or the full
-     * "LUDO-XXXX" code as sent by the barcode scanner.
-     */
-    private function normalizeBarcode(string $barcode): string
-    {
-        if (preg_match('/^LUDO-\d{4}$/i', $barcode)) {
-            return strtoupper($barcode);
-        }
-
-        if (preg_match('/^\d{1,4}$/', $barcode)) {
-            return 'LUDO-'.str_pad($barcode, 4, '0', STR_PAD_LEFT);
-        }
-
-        return $barcode;
-    }
-
 
     public function isCopyInCart(): bool
     {
