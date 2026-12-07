@@ -28,6 +28,9 @@ class DatabaseSeeder extends Seeder
             'password' => '$2y$12$hhDZlxu0SbTjJZ5QDjZhc.9DIxQdRD7l5UPTuVBmw2KPeOpKD343u',
         ]);
 
+        // Nobody types a password (see SelectUser), the users are just picked from a list.
+        User::factory()->create(['name' => 'Marie', 'email' => 'marie@ludo.fr']);
+        User::factory()->create(['name' => 'Olivier', 'email' => 'olivier@ludo.fr']);
 
         // User::factory(10)->create();
         $this->call(TestDataSeeder::class);
