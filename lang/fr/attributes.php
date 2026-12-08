@@ -47,6 +47,8 @@ return [
     // Prêts
     'family_id' => 'Famille',
     'family_name' => 'Famille',
+    'user_id' => 'Géré par',
+    'user_unknown' => 'Non renseigné',
     'started_at' => 'Date de prêt',
     'limit_at' => 'Date de fin',
     'returned_at' => 'Date de rendu',

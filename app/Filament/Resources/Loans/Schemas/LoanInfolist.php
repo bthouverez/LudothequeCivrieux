@@ -26,6 +26,9 @@ class LoanInfolist
                     ->url(fn ($record): ?string => $record->family
                         ? FamilyResource::getUrl('view', ['record' => $record->family])
                         : null),
+                TextEntry::make('user.name')
+                    ->label(__('attributes.user_id'))
+                    ->placeholder(__('attributes.user_unknown')),
                 TextEntry::make('started_at')
                     ->label(__('attributes.started_at'))
                     ->date('d M Y'),

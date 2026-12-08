@@ -21,6 +21,10 @@ class LoansTable
                 TextColumn::make('family.name')
                     ->label(__('attributes.family_name'))
                     ->sortable(),
+                TextColumn::make('user.name')
+                    ->label(__('attributes.user_id'))
+                    ->placeholder('-')
+                    ->sortable(),
                 TextColumn::make('started_at')
                     ->label(__('attributes.started_at'))
                     ->date('d M Y')

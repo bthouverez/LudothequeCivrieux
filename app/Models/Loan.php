@@ -26,6 +26,14 @@ class Loan extends Model
         return $this->belongsTo(Family::class);
     }
 
+    /**
+     * The volunteer who registered the loan (null for loans that predate this).
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function copies()
     {
         return $this->belongsToMany(Copy::class, 'copy_loan');

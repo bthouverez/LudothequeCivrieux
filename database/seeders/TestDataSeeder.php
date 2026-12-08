@@ -7,6 +7,7 @@ use App\Models\Copy;
 use App\Models\Family;
 use App\Models\Game;
 use App\Models\Loan;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,7 @@ class TestDataSeeder extends Seeder
 
         $now = now();
         $neverReturned = $now->copy()->addYears(50);
+        $userIds = User::pluck('id');
 
         $plans = collect(range(1, $loanCount))
             ->map(fn () => $this->planLoan($familyIds, $now))
@@ -76,6 +78,7 @@ class TestDataSeeder extends Seeder
 
             $loan = Loan::create([
                 'family_id' => $plan['family_id'],
+                'user_id' => $userIds->isNotEmpty() ? $userIds->random() : null,
                 'started_at' => $plan['started_at'],
                 'limit_at' => $plan['limit_at'],
                 'returned_at' => $plan['returned_at'],

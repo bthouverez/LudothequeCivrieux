@@ -7,6 +7,7 @@ use App\Models\Family;
 use App\Models\Loan;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -189,6 +190,7 @@ class Scans extends Page
 
         $loan = Loan::create([
             'family_id' => $this->selectedFamilyId,
+            'user_id' => Filament::auth()->id(),
             'started_at' => now(),
             'limit_at' => now()->addDays(21),
             'extensions' => 0,
