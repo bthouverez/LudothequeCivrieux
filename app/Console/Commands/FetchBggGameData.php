@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Database\Seeders\LegacyGamesSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
@@ -9,24 +10,17 @@ class FetchBggGameData extends Command
 {
     protected $signature = 'games:fetch-bgg-data {--limit=} {--delay=1.2}';
 
-    protected $description = 'Query BoardGameGeek for an image + short description match for every game in GameSeeder.php, and write the results to a review report. Does not modify GameSeeder.php.';
+    protected $description = 'Query BoardGameGeek for an image + short description match for every game in the legacy catalog (database/seeders/data/legacy_games.csv), and write the results to a review report. Does not modify the CSV.';
 
     private const REPORT_PATH = 'bgg-game-data.json';
 
     public function handle(): int
     {
-        $seederPath = database_path('seeders/GameSeeder.php');
-
-        if (! file_exists($seederPath)) {
-            $this->error("Seeder not found: {$seederPath}");
-
-            return self::FAILURE;
-        }
-
-        $games = $this->extractGames(file_get_contents($seederPath));
+        $games = collect(LegacyGamesSeeder::rows())
+            ->map(fn (array $row) => ['category' => $row['category'], 'title' => $row['title']]);
 
         if ($games->isEmpty()) {
-            $this->error('No Game::insert([...]) blocks found in GameSeeder.php.');
+            $this->error('No games found in database/seeders/data/legacy_games.csv.');
 
             return self::FAILURE;
         }
@@ -67,7 +61,7 @@ class FetchBggGameData extends Command
 
             $results[$title] = [
                 'title' => $title,
-                'category_id' => $game['category_id'],
+                'category' => $game['category'],
                 'matched' => (bool) $match,
                 'bgg_id' => $match['id'] ?? null,
                 'bgg_name' => $match['name'] ?? null,
@@ -89,27 +83,9 @@ class FetchBggGameData extends Command
 
         $matchedCount = collect($results)->where('matched', true)->count();
         $this->info("Done: {$matchedCount}/{$games->count()} games matched on BoardGameGeek.");
-        $this->info('Report written to storage/app/'.self::REPORT_PATH.' — review it before applying to GameSeeder.php.');
+        $this->info('Report written to storage/app/'.self::REPORT_PATH.' — review it before applying anything to the catalog.');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * @return \Illuminate\Support\Collection<int, array{category_id: int, title: string}>
-     */
-    private function extractGames(string $seederContents): \Illuminate\Support\Collection
-    {
-        preg_match_all(
-            '/Game::insert\(\[\s*\'category_id\'\s*=>\s*(\d+),\s*\'title\'\s*=>\s*"((?:[^"\\\\]|\\\\.)*)"/s',
-            $seederContents,
-            $matches,
-            PREG_SET_ORDER
-        );
-
-        return collect($matches)->map(fn (array $m) => [
-            'category_id' => (int) $m[1],
-            'title' => stripcslashes($m[2]),
-        ]);
     }
 
     private function normalize(string $value): string
