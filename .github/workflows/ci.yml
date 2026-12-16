@@ -108,14 +108,31 @@ jobs:
             -p "${DEPLOY_PORT:-22}" "$DEPLOY_USER@$DEPLOY_HOST" \
             "$remote_env bash -s" < scripts/deploy.sh
 
+      # The login page must load, and so must the Livewire script it points to:
+      # without it the page shows but no click works (see tests/Feature/LivewireAssetsTest.php).
       - name: Check that the demo answers
         env:
           DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
         run: |
+          set -euo pipefail
+
           if [ -z "$DEPLOY_URL" ]; then
             echo "No DEPLOY_URL secret, nothing to check."
             exit 0
           fi
-          curl --fail --silent --show-error --location \
-            --retry 5 --retry-delay 5 --retry-all-errors \
-            --output /dev/null "${DEPLOY_URL%/}/admin/login"
+
+          # OVH answers 403 to curl's own User-Agent, hence a browser-like one.
+          agent='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 deploy-check'
+
+          page=$(curl --fail --silent --show-error --location --user-agent "$agent" \
+            --retry 5 --retry-delay 5 --retry-all-errors "${DEPLOY_URL%/}/admin/login")
+
+          script=$(printf '%s' "$page" | grep -oE 'src="[^"]*livewire[^"]*\.js[^"]*"' | head -n 1 | sed -E 's/^src="//; s/"$//; s/&amp;/\&/g') || true
+          if [ -z "$script" ]; then
+            echo "The login page has no Livewire script." >&2
+            exit 1
+          fi
+
+          # --compressed like a browser: a response cut short fails here.
+          curl --fail --silent --show-error --compressed --user-agent "$agent" --retry 3 --output /dev/null "$script"
+          echo "The demo answers and its Livewire script downloads completely."
