@@ -1,21 +1,24 @@
 # Tests on every push and pull request; every push to main that passes them is
 # then deployed to the demo server over SSH (scripts/deploy.sh does the work there).
 #
-# One-time setup, in the repository's Settings > Secrets and variables > Actions
-# (nothing is deployed while DEPLOY_HOST is empty):
+# One-time setup, in the repository's Settings > Secrets and variables > Actions:
 #
+#   Variable  DEPLOY_ENABLED      "true" turns the deployment on (it is skipped otherwise)
 #   Secret    DEPLOY_SSH_KEY      private key of a key pair used only for this
 #                                 deployment (its public half goes in the
 #                                 server's ~/.ssh/authorized_keys)
-#   Variable  DEPLOY_HOST         SSH host of the server
-#   Variable  DEPLOY_USER         SSH user
-#   Variable  DEPLOY_PATH         absolute path of the git clone on the server
-#   Variable  DEPLOY_KNOWN_HOSTS  the server's host keys: output of `ssh-keyscan -p <port> <host>`
-#   Variable  DEPLOY_PORT         (optional) SSH port, 22 by default
-#   Variable  DEPLOY_PHP          (optional) PHP CLI on the server, e.g. /usr/local/php8.3/bin/php
-#   Variable  DEPLOY_COMPOSER     (optional) how to run composer there, absolute paths only,
-#                                 e.g. "/usr/local/php8.3/bin/php /home/user/composer.phar"
-#   Variable  DEPLOY_URL          (optional) public URL of the demo, checked after the deployment
+#   Secret    DEPLOY_HOST         SSH host of the server
+#   Secret    DEPLOY_USER         SSH user
+#   Secret    DEPLOY_PATH         absolute path of the git clone on the server
+#   Secret    DEPLOY_KNOWN_HOSTS  the server's host keys: output of `ssh-keyscan -p <port> <host>`
+#   Secret    DEPLOY_PORT         (optional) SSH port, 22 by default
+#   Secret    DEPLOY_PHP          (optional) PHP CLI on the server, e.g. /usr/local/php8.3/bin/php
+#   Secret    DEPLOY_COMPOSER     (optional) how to run composer there, absolute paths only,
+#                                 e.g. "php /home/user/composer.phar"
+#   Secret    DEPLOY_URL          (optional) public URL of the demo, checked after the deployment
+#
+# The server's details are secrets rather than variables on purpose: this
+# repository is public and so are its logs, where only secrets are masked.
 #
 # "Run workflow" in the Actions tab (or `gh workflow run CI/CD`) redeploys main by hand.
 
@@ -67,7 +70,7 @@ jobs:
 
   deploy:
     needs: tests
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_HOST != ''
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: demo
@@ -82,7 +85,7 @@ jobs:
       - name: Set up SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
@@ -91,12 +94,12 @@ jobs:
 
       - name: Deploy
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
-          DEPLOY_PHP: ${{ vars.DEPLOY_PHP }}
-          DEPLOY_COMPOSER: ${{ vars.DEPLOY_COMPOSER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ secrets.DEPLOY_PHP }}
+          DEPLOY_COMPOSER: ${{ secrets.DEPLOY_COMPOSER }}
         run: |
           # %q escapes each value for the remote shell.
           remote_env=$(printf 'DEPLOY_PATH=%q DEPLOY_PHP=%q DEPLOY_COMPOSER=%q' "$DEPLOY_PATH" "$DEPLOY_PHP" "$DEPLOY_COMPOSER")
@@ -106,10 +109,13 @@ jobs:
             "$remote_env bash -s" < scripts/deploy.sh
 
       - name: Check that the demo answers
-        if: vars.DEPLOY_URL != ''
         env:
-          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
         run: |
+          if [ -z "$DEPLOY_URL" ]; then
+            echo "No DEPLOY_URL secret, nothing to check."
+            exit 0
+          fi
           curl --fail --silent --show-error --location \
             --retry 5 --retry-delay 5 --retry-all-errors \
             --output /dev/null "${DEPLOY_URL%/}/admin/login"
